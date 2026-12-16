@@ -24,7 +24,7 @@ Tap the flame at the top. Paste an [OpenRouter](https://openrouter.ai/keys) key 
 - Readings are saved on the device, so opening the same item again is free. There is a monthly spending limit (default $3).
 
 ## Older version
-The version before the redesign and the Torchbearer is kept at the git tag `v1-classic`.
+The version before the redesign and the Torchbearer is kept on the `v1-classic` branch of this repository.
 
 ## Notes
 - No build step and no backend. The only key is your own optional OpenRouter key for the Torchbearer. Static files served by GitHub Pages.
