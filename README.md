@@ -13,8 +13,21 @@
 ## The museum
 Tap the columns icon anywhere to open the museum of that place: Gallery, Map room, Library, Newspapers, and Oddities & events, each arranged room by room, decade by decade, following the time dial.
 
+## The Torchbearer (optional AI)
+Tap the flame at the top. Paste an [OpenRouter](https://openrouter.ai/keys) key and pick a model (Thrifty, Sharpest or Free). The key stays in this browser and is only sent to OpenRouter. Kenaz works fully without it.
+- **Era words**: search "ufo" and the museum also looks for "airship" and "strange light", the words printed at the time. A built-in list works offline; with a key the AI handles any word. You can also make your own newspaper topic this way in the layers sheet.
+- **Read it**: on a newspaper page, the AI reads the scanned clipping, fixes the machine-read text, explains old words, scores how strange it is, and can draw the places in the story on the globe.
+- **Look closer**: on a photo or map, it dates the picture from visual clues and checks the catalog date.
+- **Rumor trail**: after "Trace reprints", see every printing in date order, replay how the story spread across the map, and have the AI compare the printings to show what changed.
+- **Guided tour**: in any museum wing, a curator walks you through what loaded, citing each piece by number.
+- **Investigate**: in your case file, the AI plans its own newspaper searches, pulls the passages, and writes a dossier where every claim links to a clipping.
+- Readings are saved on the device, so opening the same item again is free. There is a monthly spending limit (default $3).
+
+## Older version
+The version before the redesign and the Torchbearer is kept at the git tag `v1-classic`.
+
 ## Notes
-- No build step, no keys, no backend. Static files served by GitHub Pages.
+- No build step and no backend. The only key is your own optional OpenRouter key for the Torchbearer. Static files served by GitHub Pages.
 - `data/strange.json`, `data/events.json` and `data/ancient.json` are snapshots of Wikidata (CC0) taken November 2026. `data/cases.json` is hand-written.
 - Saved items ("case file") stay in the browser's local storage on each device.
 - Satellite imagery © Esri, Maxar, Earthstar Geographics. Map library: MapLibre GL JS (BSD-3).

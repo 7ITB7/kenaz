@@ -19,6 +19,34 @@ function h(tag, attrs, ...kids) {
   for (const k of kids.flat(3)) if (k != null && k !== false) el.append(k.nodeType ? k : String(k));
   return el;
 }
+// Line icons, drawn on a 24px grid. Used instead of text glyphs so every button reads the same.
+const ICONS = {
+  paper: 'M5 4h11v16H6a1 1 0 0 1-1-1zM16 8h3v11a1 1 0 0 1-1 1h-2M8 8h5M8 11.5h5M8 15h5',
+  book: 'M4 5.5C6.5 4.5 9 4.5 12 6c3-1.5 5.5-1.5 8-.5V19c-2.5-1-5-1-8 .5-3-1.5-5.5-1.5-8-.5zM12 6v13.5',
+  out: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  plus: 'M12 5v14M5 12h14', check: 'M5 12.5l4.5 4.5L19 7.5',
+  museum: 'M3 9 12 3l9 6M5 9v10M9.5 9v10M14.5 9v10M19 9v10M3 21h18',
+  trace: 'M5 18a2 2 0 1 0 0-.01M19 6a2 2 0 1 0 0-.01M19 18a2 2 0 1 0 0-.01M7 17l10-10M7 18h10',
+  layers: 'M12 4 3 9l9 5 9-5zM3 14l9 5 9-5',
+  x: 'M6 6l12 12M18 6 6 18', pin: 'M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10zM12 11a.5.5 0 1 0 0-.01',
+  copy: 'M8 8h11v12H8zM5 16V4h11', fly: 'M3 12h4l3-8 4 16 3-8h4',
+  flame: 'M12 3c2.6 2.4 4 4.6 4 7a4 4 0 0 1-8 0c0-1.3.5-2.4 1.3-3.4.3 1.2 1 1.9 1.9 2.1C11 7 11.2 5 12 3ZM10 15.5h4l-1 5.5h-2z',
+  eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  read: 'M4 6h16M4 10h16M4 14h10M4 18h7M17 15l2 2 3-4',
+  play: 'M7 5v14l12-7z', route: 'M6 19a2 2 0 1 0 0-.01M18 5a2 2 0 1 0 0-.01M6 17V9a4 4 0 0 1 4-4h2M18 7v8a4 4 0 0 1-4 4h-2',
+  tour: 'M4 20V5l5 2 6-3 5 2v15l-5-2-6 3zM9 7v13M15 4v13',
+  key: 'M14.5 4a5.5 5.5 0 1 1-4.3 8.9L4 19v1H2v-3l6.1-6.1A5.5 5.5 0 0 1 14.5 4zM16 8.5a.5.5 0 1 0 0-.01',
+  quill: 'M20 4C11 5 6 11 5 20M5 20c2-5 5-8 9-10M14 4c0 4-2 7-5 9',
+  spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6',
+  ancient: 'M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6', strange: 'M12 5.5C6 5.5 2.5 12 2.5 12S6 18.5 12 18.5 21.5 12 21.5 12 18 5.5 12 5.5zM12 10v4',
+  event: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z', place: 'M4 20h16M6 20V10h12v10M9 10V6h6v4M10 20v-4h4v4'
+};
+function ico(name, cls) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'i' + (cls ? ' ' + cls : '')); svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ICONS[name] || ''); svg.append(p);
+  return svg;
+}
 const store = {
   get(k, d) { try { const v = localStorage.getItem('pal.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('pal.' + k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } }
@@ -105,18 +133,18 @@ const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14
 
 /* ---------- layers, topics, state ---------- */
 const LAYERS = {
-  maps: { name: 'Old maps', c: '#ffb000', desc: 'Old maps from David Rumsey, NYPL, the Library of Congress, Harvard, Yale and others, warped to fit and draped over the satellite. Zoom to a region or a city.' },
-  photos: { name: 'Photos & drawings', c: '#22e5ff', desc: 'Old photographs, engravings, paintings and drawings tied to a spot: Wikimedia Commons everywhere, Europeana across Europe. Zoom into a town to see them.' },
-  papers: { name: 'Newspapers', c: '#ff6b5a', desc: 'U.S. newspaper pages, 1770 to 1963, from the Library of Congress. Pick a topic; each stack sits on the town that printed it. A scan takes about 30 seconds.' },
-  strange: { name: 'Strange', c: '#ff3df2', desc: 'Case files of famous strange events, plus thousands of hoaxes, sightings, ghost towns, meteorite falls, haunted houses and lost places.' },
-  events: { name: 'Events', c: '#b79cff', desc: 'Battles, sieges, disasters, eruptions, epidemics, uprisings and world\'s fairs with a place and a date.' },
-  ancient: { name: 'Ancient sites', c: '#b6ff3b', desc: 'Megaliths, stone circles, mounds, petroglyphs, pyramids, hillforts, ancient and lost cities.' },
-  places: { name: 'Historic places', c: '#3dffb0', desc: 'Old buildings, forts, mills, churches, cemeteries and sites with Wikipedia articles near the map center. Zoom into a town.' }
+  maps: { name: 'Old maps', c: '#d9a441', desc: 'Old maps from David Rumsey, NYPL, the Library of Congress, Harvard, Yale and others, warped to fit and draped over the satellite. Zoom to a region or a city.' },
+  photos: { name: 'Photos & drawings', c: '#6cc1ae', desc: 'Old photographs, engravings, paintings and drawings tied to a spot: Wikimedia Commons everywhere, Europeana across Europe. Zoom into a town to see them.' },
+  papers: { name: 'Newspapers', c: '#e3705a', desc: 'U.S. newspaper pages, 1770 to 1963, from the Library of Congress. Pick a topic; each stack sits on the town that printed it. A scan takes about 30 seconds.' },
+  strange: { name: 'Strange', c: '#d27cc0', desc: 'Case files of famous strange events, plus thousands of hoaxes, sightings, ghost towns, meteorite falls, haunted houses and lost places.' },
+  events: { name: 'Events', c: '#8f9fe8', desc: 'Battles, sieges, disasters, eruptions, epidemics, uprisings and world\'s fairs with a place and a date.' },
+  ancient: { name: 'Ancient sites', c: '#adc263', desc: 'Megaliths, stone circles, mounds, petroglyphs, pyramids, hillforts, ancient and lost cities.' },
+  places: { name: 'Historic places', c: '#83c99f', desc: 'Old buildings, forts, mills, churches, cemeteries and sites with Wikipedia articles near the map center. Zoom into a town.' }
 };
 const ORDER = ['maps', 'photos', 'papers', 'strange', 'events', 'ancient', 'places'];
-const KIND = { library: ['Library', '#e9d9a6'], 'maps-scan': ['Map scan', '#ffb000'], 'papers-eu': ['Old text', '#ff6b5a'] };
+const KIND = { library: ['Library', '#d8c79a'], 'maps-scan': ['Map scan', '#d9a441'], 'papers-eu': ['Old text', '#e3705a'] };
 const kindName = L => LAYERS[L] ? LAYERS[L].name : KIND[L] ? KIND[L][0] : 'Archive';
-const kindColor = L => LAYERS[L] ? LAYERS[L].c : KIND[L] ? KIND[L][1] : '#ffe14d';
+const kindColor = L => LAYERS[L] ? LAYERS[L].c : KIND[L] ? KIND[L][1] : '#f4c46b';
 // Phrases are in the words newspapers used at the time.
 const TOPICS = {
   all: { name: 'All strange', q: ['mysterious affair', 'ghost', 'strange creature'] },
@@ -221,7 +249,7 @@ function initMap() {
         lbl: { type: 'raster', tiles: [ESRIL], tileSize: 256, maxzoom: 19 }
       },
       layers: [
-        { id: 'bg', type: 'background', paint: { 'background-color': '#05070a' } },
+        { id: 'bg', type: 'background', paint: { 'background-color': '#0a0907' } },
         { id: 'sat', type: 'raster', source: 'sat' },
         { id: 'lbl', type: 'raster', source: 'lbl', paint: { 'raster-opacity': 0.75 } }
       ]
@@ -255,6 +283,8 @@ function idleSpin() {
 }
 function applyLook() {
   document.body.classList.toggle('aged', S.aged);
+  $('#agedBtn').setAttribute('aria-pressed', S.aged); $('#labelsBtn').setAttribute('aria-pressed', S.labels);
+  if (!map) return;
   map.setPaintProperty('sat', 'raster-saturation', S.aged ? -0.82 : -0.05);
   map.setPaintProperty('sat', 'raster-contrast', S.aged ? 0.14 : 0.04);
   map.setPaintProperty('sat', 'raster-brightness-max', S.aged ? 0.86 : 1);
@@ -280,7 +310,7 @@ function updateCoords() {
   const mpp = 156543.03 * Math.cos(c.lat * Math.PI / 180) / Math.pow(2, z);
   const alt = mpp * innerHeight * 1.2 / 1000;
   const lon = ((c.lng + 540) % 360) - 180;
-  $('#coords').textContent = `${Math.abs(c.lat).toFixed(3)}°${c.lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(3)}°${lon >= 0 ? 'E' : 'W'} · ALT ${alt >= 100 ? Math.round(alt).toLocaleString('en-US') : alt.toFixed(1)} KM`;
+  $('#coords').textContent = `${Math.abs(c.lat).toFixed(2)}°${c.lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'} · ${alt >= 100 ? Math.round(alt).toLocaleString('en-US') : alt.toFixed(1)} KM`;
 }
 function onMove() { updateCoords(); renderRelics(); scheduleLive(); updateScan(); }
 
@@ -323,18 +353,18 @@ function addPointLayers() {
   const col = ['match', ['get', 'L'], 'strange', LAYERS.strange.c, 'events', LAYERS.events.c, 'ancient', LAYERS.ancient.c, 'places', LAYERS.places.c, '#ffffff'];
   map.addSource('pts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 42, clusterMaxZoom: 8 });
   map.addLayer({ id: 'pt-cluster', type: 'circle', source: 'pts', filter: ['has', 'point_count'],
-    paint: { 'circle-color': 'rgba(8,10,14,0.82)', 'circle-stroke-color': '#ffe14d', 'circle-stroke-width': 1.2, 'circle-stroke-opacity': 0.7,
+    paint: { 'circle-color': 'rgba(14,12,9,0.86)', 'circle-stroke-color': '#e9a23b', 'circle-stroke-width': 1, 'circle-stroke-opacity': 0.75,
       'circle-radius': ['step', ['get', 'point_count'], 11, 25, 14, 150, 18, 800, 23] } });
   map.addLayer({ id: 'pt-count', type: 'symbol', source: 'pts', filter: ['has', 'point_count'],
     layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Open Sans Semibold'], 'text-size': 11, 'text-allow-overlap': true },
-    paint: { 'text-color': '#ffe14d' } });
+    paint: { 'text-color': '#f4c46b' } });
   map.addLayer({ id: 'pt-glow', type: 'circle', source: 'pts', filter: ['!', ['has', 'point_count']],
-    paint: { 'circle-color': col, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 6, 12, 12], 'circle-blur': 0.9, 'circle-opacity': 0.5 } });
+    paint: { 'circle-color': col, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 6, 12, 12], 'circle-blur': 0.9, 'circle-opacity': 0.4 } });
   map.addLayer({ id: 'pt-core', type: 'circle', source: 'pts', filter: ['!', ['has', 'point_count']],
-    paint: { 'circle-color': col, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3, 12, 5.5], 'circle-stroke-color': '#000', 'circle-stroke-width': 1.2 } });
+    paint: { 'circle-color': col, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3, 12, 5.5], 'circle-stroke-color': '#0a0907', 'circle-stroke-width': 1.4 } });
   map.addLayer({ id: 'pt-label', type: 'symbol', source: 'pts', minzoom: 9.5, filter: ['!', ['has', 'point_count']],
     layout: { 'text-field': ['get', 'n'], 'text-font': ['Open Sans Semibold'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 10, 'text-optional': true },
-    paint: { 'text-color': col, 'text-halo-color': '#000', 'text-halo-width': 1.4 } });
+    paint: { 'text-color': col, 'text-halo-color': '#0a0907', 'text-halo-width': 1.6 } });
   map.on('click', 'pt-cluster', async e => {
     const f = e.features[0];
     try {
@@ -626,7 +656,7 @@ async function caSearch({ q, state, city, from, to, c = 25, page = 1, signal, so
       city: caps(first(r.location_city) || ''), state: caps(first(r.location_state) || ''),
       base: img.split('/full/')[0], thumb: img ? img.split('#')[0].replace(/\/full\/[^/]+\//, '/full/!400,400/') : '',
       large: img ? img.split('#')[0].replace(/\/full\/[^/]+\//, '/full/!1600,1600/') : '',
-      link: r.url || r.id, wc: r.word_coordinates_url, q
+      link: r.url || r.id, wc: r.word_coordinates_url, q, date: String(r.date || '')
     };
   });
   return { items, total: (d.pagination && d.pagination.of) || 0, next: !!(d.pagination && d.pagination.next) };
@@ -949,7 +979,7 @@ function closeSheet() { $('#sheet').hidden = true; $('#sheetBg').hidden = true; 
 function isSaved(id) { return S.saved.some(s => s.id === id); }
 function saveBtn(it) {
   const b = h('button', { class: 'btn', type: 'button' });
-  const paint = () => { b.textContent = isSaved(it.id) ? '✓ In case file' : '+ Case file'; b.classList.toggle('pri', !isSaved(it.id)); };
+  const paint = () => { b.replaceChildren(ico(isSaved(it.id) ? 'check' : 'plus'), isSaved(it.id) ? 'In case file' : 'Case file'); };
   b.addEventListener('click', () => {
     if (isSaved(it.id)) S.saved = S.saved.filter(s => s.id !== it.id);
     else S.saved.unshift(slim(it));
@@ -981,14 +1011,15 @@ function openRecord(r) {
   const row = h('div', { class: 'row' });
   const item = { id: r.id, L: r.L, title: r.name, year: r.y, circa: r.circa, place: r.place, kind: r.kind, desc: r.desc, lat: r.lat, lon: r.lon, wiki: r.wiki, link, q: r.q, isCase: r.isCase, thumb: r.thumb };
   if (r.q) {
-    row.append(h('button', { class: 'btn pri', type: 'button', text: '▤ Search old newspapers', onclick: () => caseSearch(r, 'papers') }));
-    row.append(h('button', { class: 'btn', type: 'button', text: '❧ Search old books', onclick: () => caseSearch(r, 'library') }));
+    row.append(h('button', { class: 'btn pri', type: 'button', onclick: () => caseSearch(r, 'papers') }, ico('paper'), 'Search old newspapers'));
+    row.append(h('button', { class: 'btn', type: 'button', onclick: () => caseSearch(r, 'library') }, ico('book'), 'Search old books'));
   }
-  if (link) row.append(h('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener', text: r.wiki ? 'Wikipedia ↗' : 'Wikidata ↗' }));
+  if (link) row.append(h('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener' }, r.wiki ? 'Wikipedia' : 'Wikidata', ico('out')));
   row.append(saveBtn(item));
-  row.append(h('button', { class: 'btn', type: 'button', text: '⌂ Museum here', onclick: () => { closeSheet(); openMuseumAt(r.lat, r.lon); } }));
-  if (map.getZoom() < 9) row.append(h('button', { class: 'btn', type: 'button', text: 'Fly here', onclick: () => { closeSheet(); map.flyTo({ center: [r.lon, r.lat], zoom: 12.5, speed: 1.4 }); } }));
+  row.append(h('button', { class: 'btn', type: 'button', onclick: () => { closeSheet(); openMuseumAt(r.lat, r.lon); } }, ico('museum'), 'Museum here'));
+  if (map && map.getZoom() < 9) row.append(h('button', { class: 'btn', type: 'button', onclick: () => { closeSheet(); map.flyTo({ center: [r.lon, r.lat], zoom: 12.5, speed: 1.4 }); } }, ico('fly'), 'Fly here'));
   kids.push(row);
+  if (typeof aiRecordActions === 'function') kids.push(aiRecordActions(item));
   openSheet('record', kids);
 }
 function wikiSummary(slug) {
@@ -1021,19 +1052,20 @@ function openItem(it) {
   const body = h('p', { class: 'body' });
   if (it.excerpt) markText(body, '…' + it.excerpt + '…'); else if (it.desc) body.textContent = it.desc;
   const row = h('div', { class: 'row' });
-  if (it.L === 'maps') {
+  if (it.L === 'maps' && map) {
     const on = S.draped.some(d => d.id === it.id);
     row.append(h('button', { class: 'btn pri', type: 'button', text: on ? 'Lift off the map' : 'Drape over the satellite', onclick: () => {
       closeSheet(); closePanel();
       if (on) undrape(it.id); else { if (!S.on.maps) toggleLayer('maps', true); drape(it); if (it.bbox) map.fitBounds([[it.bbox[0], it.bbox[1]], [it.bbox[2], it.bbox[3]]], { padding: 40, maxZoom: 15 }); }
     } }));
   }
-  if (it.link) row.append(h('a', { class: 'btn', href: it.link, target: '_blank', rel: 'noopener', text: 'Open original ↗' }));
+  if (it.link) row.append(h('a', { class: 'btn', href: it.link, target: '_blank', rel: 'noopener' }, 'Original', ico('out')));
   row.append(saveBtn(it));
-  if (it.L === 'papers') row.append(h('button', { class: 'btn', type: 'button', text: '⇶ Trace reprints', onclick: () => traceReprints(it) }));
-  if (it.lat != null && it.L !== 'maps') row.append(h('button', { class: 'btn', type: 'button', text: '⌂ Museum here', onclick: () => { closeSheet(); openMuseumAt(it.lat, it.lon); } }));
+  if (it.L === 'papers') row.append(h('button', { class: 'btn', type: 'button', onclick: () => traceReprints(it) }, ico('trace'), 'Trace reprints'));
+  if (it.lat != null && it.L !== 'maps') row.append(h('button', { class: 'btn', type: 'button', onclick: () => { closeSheet(); openMuseumAt(it.lat, it.lon); } }, ico('museum'), 'Museum here'));
   openSheet('item', hero, kick, ttl, meta, body, row,
-    it.L === 'papers' ? h('p', { class: 'note', text: 'Old newspaper text was read by machine, so expect odd misspellings. "Trace reprints" finds other papers that printed the same story, and pins them on the map.' }) : null);
+    typeof aiItemActions === 'function' ? aiItemActions(it) : null,
+    it.L === 'papers' ? h('p', { class: 'note', text: 'Old newspaper text was read by machine, so expect odd misspellings. Trace reprints finds other papers that printed the same story and pins them on the map.' }) : null);
   if (it.L === 'papers' && !it.excerpt) {
     body.textContent = 'Finding the passage on this page…';
     enrichCA(it).then(x => {
@@ -1052,7 +1084,7 @@ function openStack(st, vis) {
   }
   openSheet('stack', h('div', { class: 'kick', style: `--c:${LAYERS.papers.c}`, text: `Newspapers · ${vis.length} pages` }),
     h('div', { class: 'ttl', text: `${st.city}, ${st.state}` }), list,
-    h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', text: '⌂ Museum of ' + st.city, onclick: () => { closeSheet(); openMuseumAt(st.lat, st.lon); } })));
+    h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { closeSheet(); openMuseumAt(st.lat, st.lon); } }, ico('museum'), 'Museum of ' + st.city)));
 }
 // Papers copied stories word for word. Six clean words in a row, searched as a phrase, show how far a story spread.
 function reprintPhrase(text) {
@@ -1079,11 +1111,14 @@ async function traceReprints(it) {
     await placePapers(items, null, true);
     S.status.papers = { n: items.length };
     const pts = [...S.papers.values()];
-    if (pts.length > 1) {
+    if (pts.length > 1 && map) {
       const lons = pts.map(p => p.lon), lats = pts.map(p => p.lat);
       map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: 60, maxZoom: 9 });
     }
     toast(`Found in ${pts.length} town${pts.length === 1 ? '' : 's'}: “${q}”`, 4500);
+    updateChips(); updateScan(); renderRelics();
+    if (typeof openRumorTrail === 'function') openRumorTrail(it, items, q);
+    return;
   } catch (e) { S.status.papers = { err: errText(e) }; }
   updateChips(); updateScan(); renderRelics();
 }
@@ -1120,7 +1155,8 @@ function openLayersSheet() {
         S.topic = tk; store.set('topic', tk); S.trace = null; $$('.pill', pills).forEach(p => p.classList.toggle('on', p === e.target));
         if (!S.on.papers) { toggleLayer('papers', true); tg.setAttribute('aria-pressed', 'true'); } else { LIVE.papers.last = null; scheduleLive(); }
       } }));
-      extra.push(pills, h('div', { class: 'meta', style: 'margin-top:6px', text: 'Searches for: ' + Object.values(TOPICS).map(t => t.q.join(', ')).slice(0, 0).join('') + (TOPICS[S.topic] || TOPICS.sky).q.map(q => `"${q}"`).join(' and ') }));
+      extra.push(pills, h('div', { class: 'meta', style: 'margin-top:6px', text: 'Searches for: ' + (TOPICS[S.topic] || TOPICS.sky).q.map(q => `"${q}"`).join(' and ') }));
+      if (typeof customTopicField === 'function') extra.push(customTopicField(tg));
     }
     if (k === 'maps') extra.push(h('button', { class: 'btn sm', type: 'button', style: 'margin-top:8px', text: `Browse ${S.oldmaps.length} maps here`, onclick: () => openMapsSheet() }));
     kids.push(h('div', { class: 'sw' }, h('div', { class: 'tx' }, h('div', { class: 'a', style: `color:${LAYERS[k].c}`, text: LAYERS[k].name }), h('div', { class: 'b', text: LAYERS[k].desc }), extra), tg));
@@ -1155,7 +1191,7 @@ function openSearch() {
       if (my !== seq) return;
       const res = d.results || [];
       list.replaceChildren(...res.map(r => h('div', { class: 'li' },
-        h('div', { class: 'ph', text: '⌖' }),
+        h('div', { class: 'ph' }, ico('pin')),
         h('button', { class: 'tx', type: 'button', style: 'text-align:left', onclick: () => { closeSheet(); goTo(r.latitude, r.longitude, r.feature_code && /^PCL|^ADM1/.test(r.feature_code) ? 6 : 12.5); } },
           h('div', { class: 'a', text: r.name }), h('div', { class: 'b', text: [r.admin1, r.country].filter(Boolean).join(', ') + (r.population ? ` · pop. ${fmtN(r.population)}` : '') })),
         h('button', { class: 'btn sm', type: 'button', text: 'Museum', onclick: () => { closeSheet(); goTo(r.latitude, r.longitude, 12.5); openMuseum({ name: r.name, state: r.admin1 || '', country: r.country || '', cc: (r.country_code || '').toLowerCase(), lat: r.latitude, lon: r.longitude }); } }))));
@@ -1166,15 +1202,15 @@ function openSearch() {
   openSheet('search', h('div', { class: 'kick', text: 'Go to' }), h('div', { class: 'field' }, input), quick, list);
   setTimeout(() => input.focus(), 60);
 }
-function goTo(lat, lon, zoom) { spinning = false; map.flyTo({ center: [lon, lat], zoom, speed: 1.5, curve: 1.5, essential: true }); }
+function goTo(lat, lon, zoom) { spinning = false; if (!map) return; map.flyTo({ center: [lon, lat], zoom, speed: 1.5, curve: 1.5, essential: true }); }
 
 /* ---------- the museum ---------- */
 const WINGS = [
-  { k: 'gallery', name: 'Gallery', c: '#22e5ff' },
-  { k: 'maps', name: 'Map room', c: '#ffb000' },
-  { k: 'library', name: 'Library', c: '#e9d9a6' },
-  { k: 'papers', name: 'Newspapers', c: '#ff6b5a' },
-  { k: 'oddities', name: 'Oddities & events', c: '#ff3df2' }
+  { k: 'gallery', name: 'Gallery', c: '#6cc1ae' },
+  { k: 'maps', name: 'Map room', c: '#d9a441' },
+  { k: 'library', name: 'Library', c: '#d8c79a' },
+  { k: 'papers', name: 'Newspapers', c: '#e3705a' },
+  { k: 'oddities', name: 'Oddities & events', c: '#d27cc0' }
 ];
 const MU = { place: null, wing: 'gallery', q: '', topic: 'all', years: null, nationwide: false, seq: 0, items: [], src: {}, page: {} };
 async function openMuseumAt(lat, lon, opts) {
@@ -1185,6 +1221,7 @@ async function openMuseumAt(lat, lon, opts) {
   openMuseum(Object.assign({}, pl, { lat, lon }), opts);
 }
 async function museumHere() {
+  if (!map) { openSearch(); return; }
   if (map.getZoom() < 6) { toast('Zoom in on a town first, or search for one'); openSearch(); return; }
   const c = map.getCenter();
   openMuseumAt(c.lat, ((c.lng + 540) % 360) - 180);
@@ -1202,10 +1239,12 @@ function openMuseum(place, opts = {}) {
       h('div', { class: 'kick', text: 'The museum of' }),
       h('h2', { text: place.name || 'This place' }),
       h('div', { class: 'meta', text: `${where ? where + ' · ' : ''}${Math.abs(place.lat).toFixed(3)}°${place.lat >= 0 ? 'N' : 'S'} ${Math.abs(place.lon).toFixed(3)}°${place.lon >= 0 ? 'E' : 'W'}` }),
-      h('button', { class: 'ic close', type: 'button', 'aria-label': 'Leave the museum', onclick: closePanel }, h('span', { style: 'font-size:20px', text: '✕' }))),
+      h('button', { class: 'ic close', type: 'button', 'aria-label': 'Leave the museum', onclick: closePanel }, ico('x'))),
     wings,
     h('div', { class: 'ph-tools' }, h('div', { class: 'field' }, input, h('button', { class: 'btn', type: 'button', text: 'Look', onclick: () => { MU.q = input.value.trim(); loadWing(); } })),
-      h('div', { class: 'meta', id: 'muEra' }), h('div', { class: 'pills', id: 'muTopics' }), h('div', { class: 'decades', id: 'muDecades' })),
+      h('div', { class: 'meta', id: 'muEra' }), h('div', { class: 'pills', id: 'muTopics' }),
+      typeof aiMuseumTools === 'function' ? aiMuseumTools() : null,
+      h('div', { class: 'decades', id: 'muDecades' })),
     h('div', { class: 'ph-body', id: 'muBody' }));
   loadWing();
 }
@@ -1216,7 +1255,7 @@ const muIn = y => { const r = muRange(); return y == null ? S.undated : y >= r.f
 const MU_SOURCES = {
   gallery: pl => [
     ['loc', 'Library of Congress', () => locSearch('photos', pl, 40)],
-    ['wm', 'Wikimedia Commons', s => commonsNear(pl.lat, pl.lon, 6000, s, 150).then(l => l.filter(x => !MU.q || new RegExp(MU.q.split(/\s+/).join('|'), 'i').test(x.title + ' ' + x.desc)))],
+    ['wm', 'Wikimedia Commons', s => commonsNear(pl.lat, pl.lon, 6000, s, 150).then(l => l.filter(x => muMatch(x.title + ' ' + x.desc)))],
     ['eu', 'Europeana', s => pl.cc === 'us' ? Promise.resolve({ skip: 'mostly European, left out' }) : europeanaPlace(pl, 'IMAGE', s)]
   ],
   maps: pl => [
@@ -1247,6 +1286,13 @@ async function loadWing() {
   const tp = $('#muTopics'); tp.replaceChildren();
   if (MU.wing === 'papers' && !MU.q) for (const [k, t] of Object.entries(TOPICS)) tp.append(h('button', { class: 'pill' + (MU.topic === k ? ' on' : ''), style: `--c:${LAYERS.papers.c}`, type: 'button', text: t.name, onclick: () => { MU.topic = k; loadWing(); } }));
   if (MU.years) tp.append(h('button', { class: 'pill', type: 'button', text: '✕ Use time dial dates', onclick: () => { MU.years = null; loadWing(); } }));
+  MU.phrases = null;
+  if (MU.q && typeof eraPhrasesFor === 'function') {
+    const ph = await eraPhrasesFor(MU.q, r.from, r.to);
+    if (MU.seq !== my) return;
+    MU.phrases = ph && ph.length ? ph : null;
+    if (typeof paintEraPhrases === 'function') paintEraPhrases();
+  }
   const srcs = MU_SOURCES[MU.wing](pl);
   const paintSrc = () => {
     const box = $('#muSrc'); if (!box) return;
@@ -1297,6 +1343,13 @@ function paintRooms(w, done) {
     dec.append(h('button', { type: 'button', style: `--c:${w.c}`, onclick: () => document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' }) }, label(k).replace(' century', ' c.'), h('b', { text: String(list.length) })));
   });
 }
+// Every phrase the museum is looking for: the typed words, or the period wording they were turned into.
+function muWords() { return MU.phrases && MU.phrases.length ? MU.phrases : MU.q ? [MU.q] : []; }
+function muMatch(text) {
+  const ws = muWords(); if (!ws.length) return true;
+  const re = new RegExp(ws.map(w => w.replace(/"/g, '').trim().split(/\s+/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')).join('|'), 'i');
+  return re.test(text);
+}
 function emptyText() {
   if (MU.wing === 'papers' && MU.place.cc !== 'us' && !MU.nationwide) return 'Nothing in these archives for this place and these dates. Try a wider time range.';
   return `Nothing found for ${MU.place.name} in ${fmtYear(muRange().from)}–${fmtYear(muRange().to)}. Widen the time dial, try fewer words, or try the next wing.`;
@@ -1305,13 +1358,15 @@ function card(it, w) {
   const c = LAYERS[it.L] || KIND[it.L] ? kindColor(it.L) : w.c;
   const isText = it.kind === 'text' || it.L === 'papers' || it.srcKey === 'ia' || it.srcKey === 'fts';
   const imgSrc = it.thumb;
-  const im = imgSrc ? h('div', { class: 'im' }, h('img', { src: imgSrc, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: e => { e.target.parentNode.classList.add('tx'); e.target.parentNode.textContent = '❧'; } }))
-    : h('div', { class: 'im tx', text: it.isRecord ? (it.L === 'strange' ? '◎' : it.L === 'ancient' ? '▲' : it.L === 'events' ? '◆' : '⌂') : '❧' });
+  const glyph = () => ico(it.isRecord ? ({ strange: 'strange', ancient: 'ancient', events: 'event' }[it.L] || 'place') : isText ? 'book' : 'eye');
+  const im = imgSrc ? h('div', { class: 'im' }, h('img', { src: imgSrc, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: e => { const box = e.target.parentNode; box.classList.add('tx'); box.replaceChildren(glyph()); } }))
+    : h('div', { class: 'im tx' }, glyph());
   const cap = h('div', { class: 'cap' }, h('div', { class: 'a', text: it.headline || it.title || it.name || 'Untitled' }),
     h('div', { class: 'b', text: [it.year != null ? (it.circa ? 'c. ' : '') + fmtYear(it.year) : 'undated', it.L === 'papers' ? `${it.city}` : it.srcKey === 'atlas' ? it.kind : (it.provider || it.holder || it.src)].filter(Boolean).join(' · ') }));
   if ((isText || it.isRecord) && (it.excerpt || it.desc)) { const ex = h('div', { class: 'ex' }); it.excerpt ? markText(ex, '…' + it.excerpt + '…') : (ex.textContent = it.desc); cap.append(ex); }
   const el = h('button', { class: 'card' + (isText || it.isRecord ? ' wide' : '') + (imgSrc ? '' : ' noim'), type: 'button', style: `--c:${c}` }, im, cap);
   el.addEventListener('click', () => it.isRecord ? openRecord(it.rec) : openItem(it));
+  if (it._n) { el.dataset.n = it._n; el.prepend(h('span', { class: 'num', text: String(it._n) })); }
   if (it.L === 'papers' && it.wc) enrichCard(it, el);
   return el;
 }
@@ -1357,7 +1412,7 @@ async function iaTexts(pl, signal) {
   const nm = pl.name.replace(/"/g, '');
   let q = MU.anywhere && MU.q ? `(${MU.q}) AND mediatype:texts AND year:[${Math.max(1, r.from)} TO ${r.to}]`
     : `(title:("${nm}") OR subject:("${nm}") OR coverage:("${nm}")) AND mediatype:texts AND year:[${Math.max(1, r.from)} TO ${r.to}]`;
-  if (MU.q && !MU.anywhere) q += ` AND (${MU.q})`;
+  if (MU.q && !MU.anywhere) q += ` AND (${muWords().map(w => w.includes(' ') && !w.includes('"') ? '"' + w + '"' : w).join(' OR ')})`;
   const p = new URLSearchParams({ q, rows: '80', page: '1', output: 'json' });
   ['identifier', 'title', 'year', 'date', 'creator', 'downloads', 'subject'].forEach(f => p.append('fl[]', f));
   p.append('sort[]', 'year asc');
@@ -1371,7 +1426,8 @@ async function iaTexts(pl, signal) {
 }
 async function iaFullText(pl, signal) {
   const r = muRange(); if (r.to < 1) return { skip: 'nothing dated BC here' };
-  const uq = `${MU.anywhere ? '' : '"' + pl.name.replace(/"/g, '') + '" AND '}(${MU.q.includes(' ') && !MU.q.includes('"') ? '"' + MU.q + '"' : MU.q}) AND year:[${Math.max(1, r.from)} TO ${r.to}]`;
+  const words = muWords().map(w => w.includes(' ') && !w.includes('"') ? '"' + w + '"' : w).join(' OR ');
+  const uq = `${MU.anywhere ? '' : '"' + pl.name.replace(/"/g, '') + '" AND '}(${words}) AND year:[${Math.max(1, r.from)} TO ${r.to}]`;
   const p = new URLSearchParams({ service_backend: 'fts', user_query: uq, hits_per_page: '30', page: '1' });
   const d = await getJSON('https://archive.org/services/search/beta/page_production/?' + p, { signal, ms: 30000 });
   const b = d.response && d.response.body; if (!b || !b.hits) return [];
@@ -1385,7 +1441,7 @@ async function iaFullText(pl, signal) {
 }
 async function papersHere(pl, signal, stateWide) {
   const r = muRange();
-  const words = MU.q ? [MU.q.includes(' ') && !MU.q.includes('"') ? `"${MU.q}"` : MU.q] : (TOPICS[MU.topic] || TOPICS.all).q.map(q => `"${q}"`);
+  const words = MU.q ? muWords().slice(0, 4).map(w => w.includes(' ') && !w.includes('"') ? `"${w}"` : w) : (TOPICS[MU.topic] || TOPICS.all).q.map(q => `"${q}"`);
   const state = MU.nationwide ? null : pl.state;
   const city = MU.nationwide || stateWide ? null : pl.name;
   const res = await Promise.allSettled(words.map(q => caSearch({ q, state, city, from: r.from, to: r.to, c: stateWide ? 12 : 20, signal })));
@@ -1399,7 +1455,7 @@ async function papersHere(pl, signal, stateWide) {
 function nearbyAtlas(pl) {
   const out = []; const R = 80;
   const km = (a, b, c2, d) => { const dx = (d - b) * 111.32 * Math.cos((a + c2) / 2 * Math.PI / 180), dy = (c2 - a) * 110.57; return Math.sqrt(dx * dx + dy * dy); };
-  const add = (r) => { if (km(pl.lat, pl.lon, r.lat, r.lon) <= R && (!MU.q || new RegExp(MU.q.split(/\s+/).join('|'), 'i').test(`${r.name} ${r.desc} ${r.kind}`)))
+  const add = (r) => { if (km(pl.lat, pl.lon, r.lat, r.lon) <= R && muMatch(`${r.name} ${r.desc} ${r.kind}`))
     out.push({ id: 'rec:' + r.id, isRecord: true, rec: r, L: r.L, title: r.name, year: r.y, circa: r.circa, kind: r.isCase ? 'case file' : r.kind, desc: r.desc, thumb: r.thumb }); };
   for (const r of S.cases || []) add(r);
   for (const L of ['strange', 'events', 'ancient']) if (S.data[L]) for (const r of S.data[L].rows) add(r);
@@ -1414,7 +1470,7 @@ async function wikiNear(pl, signal) {
   for (const pg of Object.values((d.query && d.query.pages) || {})) {
     const text = `${pg.title} ${pg.description || ''}`;
     if (!HISTORIC.test(text) || NOT_HISTORIC.test(text)) continue;
-    if (MU.q && !new RegExp(MU.q.split(/\s+/).join('|'), 'i').test(text)) continue;
+    if (!muMatch(text)) continue;
     const co = pg.coordinates && pg.coordinates[0];
     const ys = yearsIn(pg.description || '').filter(y => y <= 1950);
     const rec = { id: 'wp:' + pg.pageid, L: 'places', name: pg.title, lat: co ? co.lat : pl.lat, lon: co ? co.lon : pl.lon, y: ys.length ? Math.min(...ys) : null, kind: pg.description || 'historic place', desc: '', wiki: pg.title.replace(/ /g, '_'), thumb: pg.thumbnail && pg.thumbnail.source };
@@ -1438,14 +1494,14 @@ function openCaseFile() {
       const img = s.clip || s.thumb;
       body.append(h('div', { class: 'saved', style: 'border-bottom:1px solid var(--line);padding:14px 0' },
         h('div', { style: 'display:flex;gap:12px' },
-          img ? h('img', { src: img, alt: '', referrerpolicy: 'no-referrer', style: 'width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none;background:#151a20' }) : null,
+          img ? h('img', { src: img, alt: '', referrerpolicy: 'no-referrer', style: 'width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none;background:#1a1712' }) : null,
           h('div', { style: 'flex:1;min-width:0' },
             h('div', { class: 'kick', style: `--c:${c}`, text: `${kindName(s.L)} · ${s.year != null ? (s.circa ? 'c. ' : '') + fmtYear(s.year) : 'undated'}` }),
             h('div', { style: 'font:18px/1.2 var(--serif);margin-top:3px', text: s.title || s.name }),
             h('div', { class: 'meta', text: [s.dateText, s.city ? s.city + ', ' + s.state : s.place, s.holder].filter(Boolean).join(' · ') }))),
         ta,
         h('div', { class: 'row', style: 'margin-top:8px' },
-          s.link ? h('a', { class: 'btn sm', href: s.link, target: '_blank', rel: 'noopener', text: 'Original ↗' }) : null,
+          s.link ? h('a', { class: 'btn sm', href: s.link, target: '_blank', rel: 'noopener' }, 'Original', ico('out')) : null,
           s.lat != null ? h('button', { class: 'btn sm', type: 'button', text: 'Show on map', onclick: () => { closePanel(); goTo(s.lat, s.lon, 13); } }) : null,
           h('button', { class: 'btn sm', type: 'button', text: 'Remove', onclick: () => { S.saved = S.saved.filter(x => x.id !== s.id); store.set('saved', S.saved); paintSaved(); paint(); } }))));
     }
@@ -1457,8 +1513,11 @@ function openCaseFile() {
   p.replaceChildren(
     h('div', { class: 'ph-head' }, h('div', { class: 'kick', text: 'Your' }), h('h2', { text: 'Case file' }),
       h('div', { class: 'meta', text: `${S.saved.length} item${S.saved.length === 1 ? '' : 's'} · kept on this device` }),
-      h('button', { class: 'ic close', type: 'button', 'aria-label': 'Close', onclick: closePanel }, h('span', { style: 'font-size:20px', text: '✕' }))),
-    h('div', { class: 'ph-tools' }, h('div', { class: 'row', style: 'margin:0' }, h('button', { class: 'btn', type: 'button', text: 'Copy all as text', onclick: copy }))),
+      h('button', { class: 'ic close', type: 'button', 'aria-label': 'Close', onclick: closePanel }, ico('x'))),
+    h('div', { class: 'ph-tools' }, h('div', { class: 'row', style: 'margin:0' },
+      typeof aiCaseTools === 'function' ? aiCaseTools() : null,
+      h('button', { class: 'btn', type: 'button', onclick: copy }, ico('copy'), 'Copy all as text'))),
+    typeof aiDossierBox === 'function' ? aiDossierBox() : null,
     body);
   paint();
 }
@@ -1470,13 +1529,14 @@ function openIntro(again) {
   for (const [n, lat, lon, z] of [['Hartford', 41.7637, -72.6851, 13], ['New York', 40.7128, -74.006, 12.5], ['London', 51.5074, -0.1278, 12.5], ['Paris', 48.8566, 2.3522, 12.5], ['Rome', 41.9028, 12.4964, 12.5], ['Stay on the globe', null, null, null]])
     pills.append(h('button', { class: 'pill' + (lat == null ? '' : ' on'), type: 'button', text: n, onclick: () => { store.set('seenIntro', true); closeSheet(); if (lat != null) goTo(lat, lon, z); else idleSpin(); } }));
   openSheet('intro', h('div', { class: 'intro' },
-    h('div', { class: 'kick', text: 'Kenaz · ᚲ · the old Norse rune for “torch”: a light carried into the dark' }),
-    h('div', { class: 'ttl', text: 'Hold a torch to the past' }),
-    h('ul', {},
+    h('div', { class: 'kick', text: 'Kenaz · ᚲ · the Norse rune for torch' }),
+    h('div', { class: 'ttl' }, 'Hold a torch ', h('i', { text: 'to the past' })),
+    h('ol', {},
       h('li', { text: 'Set the time dial at the bottom. Everything on the map follows it.' }),
       h('li', { text: 'Zoom into any town. Old maps drape over the satellite, and photos, drawings and newspapers pin themselves where they were made.' }),
-      h('li', { text: 'Pink eyes are case files: strange events worth digging into. Tap one to search the old newspapers about it.' }),
-      h('li', { text: 'Tap the columns icon at the top to walk through the museum of wherever you are, room by room, decade by decade.' })),
+      h('li', { text: 'Glowing eyes are case files: strange events worth digging into. Tap one to search the old newspapers about it.' }),
+      h('li', { text: 'Tap the columns at the top to walk through the museum of wherever you are, room by room, decade by decade.' }),
+      h('li', { text: 'Tap the flame to wake the Torchbearer: an AI that reads old clippings, dates old photos, speaks the words of each era, and investigates your case file. Optional; everything else works without it.' })),
     legend,
     h('h3', { class: 'sec', text: 'Start somewhere' }), pills,
     h('p', { class: 'note', text: 'Sources: Library of Congress, Internet Archive, Wikimedia Commons, Wikipedia, Wikidata, Europeana, Allmaps (David Rumsey, NYPL, Harvard, Yale and more). Imagery: Esri. Everything loads live from those archives; nothing about you is stored anywhere but this device.' }),
@@ -1492,10 +1552,11 @@ function wire() {
     else if (a === 'museum') museumHere();
     else if (a === 'casefile') openCaseFile();
     else if (a === 'about') openIntro(true);
+    else if (a === 'torch') { if (typeof openTorch === 'function') openTorch(); }
     else if (a === 'sheetclose') closeSheet();
     else if (a === 'aged') { S.aged = !S.aged; store.set('aged', S.aged); applyLook(); }
     else if (a === 'labels') { S.labels = !S.labels; store.set('labels', S.labels); applyLook(); }
-    else if (a === 'globe') { closeSheet(); map.flyTo({ center: [map.getCenter().lng, 25], zoom: 1.55, speed: 1.6 }); }
+    else if (a === 'globe') { closeSheet(); if (map) map.flyTo({ center: [map.getCenter().lng, 25], zoom: 1.55, speed: 1.6 }); }
     else if (a === 'undated') toggleUndated();
     else if (a === 'dock') { $('#dock').classList.toggle('min'); setTimeout(fitPadding, 260); }
   });
@@ -1509,11 +1570,23 @@ function wire() {
   addEventListener('resize', fitPadding);
 }
 
+/* Some browsers (old phones, locked-down webviews) can't draw the 3D globe. The museum, search and Torchbearer still work. */
+function hasWebGL() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
+}
+function noGlobe() {
+  document.body.append(h('div', { class: 'nogl' }, h('div', { text: 'This browser can\'t draw the 3D globe. You can still search any place and walk through its museum: tap the magnifier above.' })));
+  $('#scanText').textContent = 'Globe unavailable in this browser';
+  $('#dock').classList.add('min'); fitPadding();
+  map = null;
+}
+
 /* ---------- start ---------- */
 (function start() {
   wire(); buildDial(); paintSaved();
   $('#undatedBtn').setAttribute('aria-pressed', String(S.undated));
   updateChips();
   if (!window.maplibregl) { $('#scanText').textContent = 'The map library didn\'t load. Check your connection and reload.'; return; }
-  initMap();
+  if (!hasWebGL()) { noGlobe(); return; }
+  try { initMap(); } catch (e) { noGlobe(); }
 })();

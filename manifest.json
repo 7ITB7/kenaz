@@ -4,8 +4,8 @@
  "description": "A torch held to the past: old maps, photos, newspapers, events and strange accounts on a satellite globe. Every town becomes a museum you can walk through in time.",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#06080b",
- "theme_color": "#06080b",
+ "background_color": "#0a0907",
+ "theme_color": "#0a0907",
  "icons": [
   {
    "src": "icon-192.png",

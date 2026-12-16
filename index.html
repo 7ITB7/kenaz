@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#06080b">
+<meta name="theme-color" content="#0a0907">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Kenaz: a satellite globe overlaid with old maps, photos, drawings, newspapers, events and strange accounts from public archives. Every city becomes a museum you can walk through in time.">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Spline+Sans+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -23,11 +23,12 @@
 
 <header id="hud">
   <button id="brand" type="button" data-act="about" aria-label="About Kenaz">
-    <span class="w"><svg class="rune" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3 7 12l9 9"/></svg>KENAZ</span>
-    <span class="coords" id="coords">--</span>
+    <span class="seal"><svg class="rune" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3 7 12l9 9"/></svg></span>
+    <span class="wm"><span class="w">Kenaz</span><span class="coords" id="coords">--</span></span>
   </button>
   <div class="tools">
     <button class="ic" type="button" data-act="search" aria-label="Find a place"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+    <button class="ic torch" type="button" data-act="torch" aria-label="Torchbearer, the AI research companion"><svg viewBox="0 0 24 24"><path d="M12 3c2.6 2.4 4 4.6 4 7a4 4 0 0 1-8 0c0-1.3.5-2.4 1.3-3.4.3 1.2 1 1.9 1.9 2.1C11 7 11.2 5 12 3Z"/><path d="M10 15.5h4l-1 5.5h-2z"/></svg></button>
     <button class="ic museum" type="button" data-act="museum" aria-label="Enter the museum of this place"><svg viewBox="0 0 24 24"><path d="M3 9 12 3l9 6M5 9v10M9.5 9v10M14.5 9v10M19 9v10M3 21h18"/></svg></button>
     <button class="ic" type="button" data-act="casefile" aria-label="Case file"><svg viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v11H4z"/><path d="M8 13h8M8 16h5"/></svg><b id="savedCount"></b></button>
   </div>
@@ -66,5 +67,6 @@
 
 <script src="lib/maplibre-gl.js"></script>
 <script src="app.js"></script>
+<script src="ai.js"></script>
 </body>
 </html>
