@@ -333,7 +333,7 @@ async function eraPhrasesFor(q, from, to) {
 function paintEraPhrases() {
   const em = $('#muEra'); if (em) em.textContent = em.textContent.replace(' · finding the words of the time…', '');
   const tp = $('#muTopics'); if (!tp || !MU.era || !MU.era.list.length) return;
-  tp.prepend(h('div', { class: 'era' },
+  tp.prepend(h('div', { class: 'eraw' },
     h('span', { class: 'meta', text: 'Also searching as ' }),
     MU.era.list.map(p => h('button', { class: 'pill ai on', type: 'button', title: 'Leave this phrase out', 'aria-label': `Leave out ${p}`, onclick: () => { MU.eraDrop.push(p); loadWing(); } }, p, h('span', { 'aria-hidden': 'true', text: ' ✕' }))),
     h('span', { class: 'meta', text: MU.era.how === 'ai' ? ' · era words by the Torchbearer' : ' · era words' })));

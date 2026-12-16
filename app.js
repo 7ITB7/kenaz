@@ -1181,7 +1181,7 @@ function openSearch() {
   const list = h('div', { class: 'list' });
   const quick = h('div', { class: 'pills' });
   for (const [n, lat, lon] of [['Hartford', 41.7637, -72.6851], ['Salem', 42.5195, -70.8967], ['New Orleans', 29.9511, -90.0715], ['London', 51.5074, -0.1278], ['Paris', 48.8566, 2.3522], ['Rome', 41.9028, 12.4964], ['Cairo', 30.0444, 31.2357], ['Jerusalem', 31.7683, 35.2137]])
-    quick.append(h('button', { class: 'pill', type: 'button', text: n, onclick: () => { closeSheet(); if (map) goTo(lat, lon, 13); else openMuseumAt(lat, lon); } }));
+    quick.append(h('button', { class: 'pill', type: 'button', text: n, onclick: () => { closeSheet(); if (map) goTo(lat, lon, 13); else { toast('Finding this place…', 1500); placeAt(lat, lon, 10).catch(() => ({ name: n, state: '', country: '', cc: '' })).then(pl => openMuseum(Object.assign({}, pl, { lat, lon }))); } } }));
   let seq = 0;
   const run = debounce(async () => {
     const q = input.value.trim(); const my = ++seq;
