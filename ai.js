@@ -110,8 +110,9 @@ async function aiImage(url, max = 1600) {
 async function aiLoadModels() {
   if (AI.models) return AI.models;
   const d = await getJSON('https://openrouter.ai/api/v1/models', { ms: 15000 });
-  AI.models = (d.data || []).filter(m => ((m.architecture && m.architecture.input_modalities) || []).includes('image'))
+  AI.models = (d.data || []).filter(m => ((m.architecture && m.architecture.input_modalities) || []).includes('image') && ((m.architecture && m.architecture.output_modalities) || ['text']).includes('text'))
     .map(m => ({ id: m.id, name: m.name || m.id, inUSD: parseFloat((m.pricing && m.pricing.prompt) || '0') * 1e6, outUSD: parseFloat((m.pricing && m.pricing.completion) || '0') * 1e6, ctx: m.context_length || 0 }))
+    .filter(m => m.inUSD >= 0 && m.outUSD >= 0 && !/^openrouter\//.test(m.id) && !/\(batch\)|router/i.test(m.name))
     .sort((a, b) => a.inUSD - b.inUSD || a.name.localeCompare(b.name));
   const thrifty = aiPreset('thrifty');
   if (thrifty && !AI.auto) { AI.auto = thrifty.id; store.set('ai.auto', AI.auto); }

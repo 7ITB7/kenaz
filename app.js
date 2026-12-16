@@ -1181,7 +1181,7 @@ function openSearch() {
   const list = h('div', { class: 'list' });
   const quick = h('div', { class: 'pills' });
   for (const [n, lat, lon] of [['Hartford', 41.7637, -72.6851], ['Salem', 42.5195, -70.8967], ['New Orleans', 29.9511, -90.0715], ['London', 51.5074, -0.1278], ['Paris', 48.8566, 2.3522], ['Rome', 41.9028, 12.4964], ['Cairo', 30.0444, 31.2357], ['Jerusalem', 31.7683, 35.2137]])
-    quick.append(h('button', { class: 'pill', type: 'button', text: n, onclick: () => { closeSheet(); goTo(lat, lon, 13); } }));
+    quick.append(h('button', { class: 'pill', type: 'button', text: n, onclick: () => { closeSheet(); if (map) goTo(lat, lon, 13); else openMuseumAt(lat, lon); } }));
   let seq = 0;
   const run = debounce(async () => {
     const q = input.value.trim(); const my = ++seq;
@@ -1192,7 +1192,7 @@ function openSearch() {
       const res = d.results || [];
       list.replaceChildren(...res.map(r => h('div', { class: 'li' },
         h('div', { class: 'ph' }, ico('pin')),
-        h('button', { class: 'tx', type: 'button', style: 'text-align:left', onclick: () => { closeSheet(); goTo(r.latitude, r.longitude, r.feature_code && /^PCL|^ADM1/.test(r.feature_code) ? 6 : 12.5); } },
+        h('button', { class: 'tx', type: 'button', style: 'text-align:left', onclick: () => { closeSheet(); if (map) goTo(r.latitude, r.longitude, r.feature_code && /^PCL|^ADM1/.test(r.feature_code) ? 6 : 12.5); else openMuseum({ name: r.name, state: r.admin1 || '', country: r.country || '', cc: (r.country_code || '').toLowerCase(), lat: r.latitude, lon: r.longitude }); } },
           h('div', { class: 'a', text: r.name }), h('div', { class: 'b', text: [r.admin1, r.country].filter(Boolean).join(', ') + (r.population ? ` · pop. ${fmtN(r.population)}` : '') })),
         h('button', { class: 'btn sm', type: 'button', text: 'Museum', onclick: () => { closeSheet(); goTo(r.latitude, r.longitude, 12.5); openMuseum({ name: r.name, state: r.admin1 || '', country: r.country || '', cc: (r.country_code || '').toLowerCase(), lat: r.latitude, lon: r.longitude }); } }))));
       if (!res.length) list.replaceChildren(h('p', { class: 'empty', text: 'No place by that name.' }));
